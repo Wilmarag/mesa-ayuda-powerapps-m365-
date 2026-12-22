@@ -1,0 +1,68 @@
+
+//btnGuardar
+If(
+    IsBlank(Trim(txtAsunto.Text)) ||
+    IsBlank(Trim(txtDescripcion.Text)) ||
+    IsBlank(Trim(ddCategoria.Selected.Value)) ||
+    IsBlank(Trim(ddPrioridad.Selected.Value)) ;
+
+    Notify(
+        "Completa Todos los campos.";
+        NotificationType.Error
+    );
+    //llena la tabla principal de Excel con los nuevos datos.
+    Set(
+        varTicket;
+        Patch(
+            tblTickets;
+            Defaults(tblTickets);
+            {
+                ID_Ticket: "TCK-" &
+                    Upper(Left( Substitute(Text(GUID()); "-"; "");8 )); //Generador del Ticket, espacios que ocupa el Ticket.
+
+                Usuario: Lower(User().Email);
+
+                Title: Trim(txtAsunto.Text);
+
+                Descripcion: Trim(txtDescripcion.Text);
+
+                Categoria: ddCategoria.Selected.Value;
+
+                Prioridad: ddPrioridad.Selected.Value;
+
+                Estado: "Nuevo";
+
+                Fecha_Creacion: Now()
+            }
+        )
+        
+    );;
+
+    // Mostrar mensaje de confirmación
+    Set(varMostrarConfirmacion; true);;
+
+    //Limpiar despues de ejecutar el flujo
+    Reset(txtAsunto);;
+    Reset(txtDescripcion);;
+    Reset(ddCategoria);;
+    Reset(ddPrioridad);;
+
+    // Ejecutar/Integrar el flujo de Power Automate
+    FL_Notificacion_Nuevo_Ticket.Run(
+        varTicket.ID_Ticket;
+        varTicket.Usuario;
+        varTicket.Title;
+        varTicket.Categoria;
+        varTicket.Prioridad;
+        Text(varTicket.Fecha_Creacion; "dd/mm/yyyy");
+        varTicket.Descripcion
+    )
+)
+
+//FrmSolicitud
+//OnVisible
+Set(varMostrarConfirmacion; false)
+
+//PopupConfirmacion
+//Visible
+varMostrarConfirmacion
